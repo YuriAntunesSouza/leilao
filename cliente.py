@@ -32,7 +32,9 @@ def receber_mensagens():
 
             #Confirmação de login do servidor
             if tipo == "ACEITO":
-                print("\n" + partes[1])
+                print("\n" + "=" * 40)
+                print(partes[1])
+                print("=" * 40)
             #Mensagens informativas do servidor
             elif tipo == "INFO":
                 print("\n" + partes[1])
@@ -57,10 +59,14 @@ def receber_mensagens():
 
             #Anuncia o vencedor do leilão de um item
             elif tipo == "VENCEDOR":
-                print("\n***** LEILÃO ENCERRADO *****")
+                print("\n" + "*" * 35)
+                print("LEILÃO ENCERRADO")
+                print("*" * 35)
+
                 print(
                     f"Vencedor: {partes[1]}"
                 )
+
                 print(
                     f"Valor final: R$ {partes[2]}"
                 )
@@ -77,8 +83,9 @@ def receber_mensagens():
             
             #Placar final mostrando itens vencidos por cada jogador
             elif tipo == "RANKING":
-                print("\n")
-                print(mensagem)
+                    print("\n" + "=" * 40)
+                    print(mensagem)
+                    print("=" * 40)
 
             elif tipo == "FIM_JOGO":
                 print(

@@ -50,6 +50,10 @@ def aguardar_jogadores():
             
             if mensagem.startswith("LOGIN|"):
                 nick = mensagem.split("|")[1]
+                if nick in clientes.values():
+                    server.sendto(
+                    "ERRO|Nickname já utilizado".encode(), endereco)
+                    continue
                 
                 # Evita duplicação de cliente do mesmo endereco
                 if endereco not in clientes:
@@ -78,8 +82,10 @@ def executar_leilao(item, lance_inicial):
     broadcast(
         f"ITEM|{item}|{lance_inicial}"
     )
-    print(f"\nLeiloando: {item}")
-    print(f"Lance inicial: R$ {lance_inicial}")
+    print("\n" + "=" * 50)
+    print(f"LEILÃO: {item}")
+    print(f"LANCE INICIAL: R$ {lance_inicial}")
+    print("=" * 50)
 
     # Leilão dura 15 segundos ou até que o tempo se reinicie após novo lance
     tempo_final = time.time() + 15
@@ -153,33 +159,36 @@ def executar_leilao(item, lance_inicial):
         print("Nenhum lance recebido")
     
     # Aguarda 3 segundos antes de começar próximo leilão
+    broadcast("INFO|Próximo item em 3 segundos...")
     time.sleep(3)
 
 
 # Exibe ranking final aos clientes
 def mostrar_ranking():
-    ranking = "RANKING\n"
+    ranking = "\n=== RANKING FINAL ===\n"
+    print(ranking)
     for nick, pontos in pontuacao.items():
-        ranking += f"{nick}: {pontos} itens\n"
+        linha = f"{nick}: {pontos} item(ns)"
+        print(linha)
+        ranking += linha + "\n"
     broadcast(ranking)
-    print("\n=== RESULTADO FINAL ===")
-    for nick, pontos in pontuacao.items():
-        print(f"{nick}: {pontos}")
 
 
 # Limpa estado do servidor para nova partida
 def reiniciar_partida():
-    clientes.clear()     
-    pontuacao.clear()   
-    server.settimeout(None) 
-    print("\nServidor pronto para nova partida.\n")
+    pontuacao.clear()
+    for nick in clientes.values():
+        pontuacao[nick] = 0
+    server.settimeout(None)
+    print("\nNova partida iniciada.")
+    broadcast(
+        "INFO|Nova partida iniciando..."
+    )
 
 
-
+aguardar_jogadores() 
 while True:
     try:
-        # Ciclo de uma partida completa
-        aguardar_jogadores()             
         for item, lance in ITENS:        
             executar_leilao(item, lance)
         mostrar_ranking()                
@@ -191,5 +200,8 @@ while True:
         break
 
     except Exception as e:
-        print(f"\nErro inesperado: {e}")
-        reiniciar_partida()
+        print(
+        f"\nErro inesperado: {e}"
+    )
+    broadcast("INFO|Servidor reiniciando partida...")
+    reiniciar_partida()
